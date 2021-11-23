@@ -1,5 +1,7 @@
 Muy probablemente a lo largo de la Entrega 3 tendrán que realizar inserciones a una base de datos externa utilizando procedimientos. Es debido a esto que hemos decidido crear esta entrada de la wiki la cual busca presentar una forma de realizar esto utilizando dblink.
 
+# Desarrollando el código paso a paso
+
 Cuando uno trabaja con dblink en una base de datos externa y desea realizar operaciones para poder modificar dicha base de datos lo primero que debe hacer es establecer una conexión estable, para esto se utiliza la siguiente línea de código:
 
 ```sql
@@ -42,7 +44,9 @@ END
 $$ language plpgsql
 ```
 
-Ahora, el problema que existe con lo anterior es que, en el caso de que ocurra una falla en la consulta, la conexión con el nombre `db2` puede seguir activa, lo que arrojaría un error. Para poder evitar esto debemos manejar aquellos casos en los que nuestro procedimiento almacenado falle e idealmente trataremos de obtener la mayor cantidad de información que nos sea útil para poder identificar y solucionar el error. Con el objetivo de lograr lo solicitado hemos desarrollado el siguiente código:
+## Manejo de errores
+
+El problema que existe con lo anterior es que, en el caso de que ocurra una falla en la consulta, la conexión con el nombre `db2` puede seguir activa, lo que arrojaría un error. Para poder evitar esto debemos manejar aquellos casos en los que nuestro procedimiento almacenado falle e idealmente trataremos de obtener la mayor cantidad de información que nos sea útil para poder identificar y solucionar el error. Con el objetivo de lograr lo solicitado hemos desarrollado el siguiente código:
 
 ```sql 
 CREATE OR REPLACE FUNCTION example_function (input_1 int, input_2 varchar)
