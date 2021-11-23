@@ -26,7 +26,7 @@ Notar que la variable `col_1` corresponde a una variable del tipo entero y posee
 A partir de todo lo anterior podemos construir el siguiente código
 
 ```sql
-CREATE OR REPLACE FUNCTION insert (input_1 int, input_2 varchar)
+CREATE OR REPLACE FUNCTION example_function (input_1 int, input_2 varchar)
 RETURNS void AS
 $$
 DECLARE -- Declaramos las variables que utilizaremos más adelante
@@ -45,7 +45,7 @@ $$ language plpgsql
 Ahora, el problema que existe con lo anterior es que, en el caso de que ocurra una falla en la consulta, la conexión con el nombre `db2` puede seguir activa, lo que arrojaría un error. Para poder evitar esto debemos manejar aquellos casos en los que nuestro procedimiento almacenado falle e idealmente trataremos de obtener la mayor cantidad de información que nos sea útil para poder identificar y solucionar el error. Con el objetivo de lograr lo solicitado hemos desarrollado el siguiente código:
 
 ```sql 
-CREATE OR REPLACE FUNCTION insertar (proveedor_id int, nombre varchar, mensualidad int)
+CREATE OR REPLACE FUNCTION example_function (input_1 int, input_2 varchar)
 RETURNS void AS
 $$
 DECLARE -- Declaramos las variables que utilizaremos más adelante
@@ -58,7 +58,7 @@ DECLARE -- Declaramos las variables que utilizaremos más adelante
     v_context TEXT;
 BEGIN
     PERFORM dblink_connect('db2', 'dbname=XX user=XX password=XX'); -- Establecemos la conexión a la otra bdd
-    insert_statement = 'INSERT INTO Proveedor VALUES ('||proveedor_id||','''||nombre||''', '||mensualidad||');';
+    insert_statement = 'INSERT INTO Table VALUES ('||input_1||','''||input_2||''', ''hello world'');';
     res := dblink_exec('db2', insert_statement, true); -- Aquí ejecutamos la línea anterior en la nueva base de datos
     RAISE INFO '%', res; -- En caso de error esto nos muestra la información del problema 
     perform dblink_disconnect('db2'); -- Cerramos la conexión
@@ -89,6 +89,6 @@ END
 $$ language plpgsql
 ```
 
-Es importante destacar que el código presentado no maneja errores de la mejor manera posible pues captura los errores de forma indiferenciada, lo ideal sería capturar cada uno de los errores de forma diferenciada, pero para esto se requiere saber cuales son los errores que tienen mayor probabilidad de ocurrencia. 
+Es importante destacar que el código presentado no maneja errores de la mejor manera posible pues captura los errores de forma indiferenciada, lo ideal sería capturar cada uno de los errores de forma diferenciada, pero para esto se requiere saber cuales son los errores que tienen mayor probabilidad de ocurrencia.(de todas formas esto último no es algo fundamental en lo que respecta a la entrega 3 del curso y por lo mismo no es obligación hacerlo)
 
 Para más información sobre el código de error mencionado recomendamos visitar la documentación de PostgreSQL o [este link](https://stackoverflow.com/questions/4877637/postgresql-exception-handling), de donde se extrajo el código para manejar excepciones genéricas en procedimientos almacenados. 
